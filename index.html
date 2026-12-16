@@ -4615,5 +4615,32 @@ html[data-theme=light] #pill{
     0 0 calc(14px + 14px*var(--lens,0)) rgba(255,255,255,calc(.18 + .2*var(--lens,0)));
 }
 </style>
+<script>
+/* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק אם יש גרסה חדשה בשרת וטוען אותה */
+(function(){
+  var APP_VER='f90e1bc1c0';
+  function fetchVer(cb){
+    try{
+      fetch(location.pathname+'?_ck='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.text()})
+        .then(function(t){var m=t.match(/APPVER_TAG:([a-f0-9]+)/);cb(m?m[1]:null)})
+        .catch(function(){cb(null)});
+    }catch(e){cb(null)}
+  }
+  function check(){
+    fetchVer(function(v){
+      if(!v||v===APP_VER)return;
+      try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
+      location.replace(location.pathname+'?v='+v);
+    });
+  }
+  setTimeout(check,1500);
+  var last=0;
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)return;var n=Date.now();if(n-last<4000)return;last=n;check();
+  });
+})();
+/* APPVER_TAG:f90e1bc1c0 */
+</script>
 </body>
 </html>
