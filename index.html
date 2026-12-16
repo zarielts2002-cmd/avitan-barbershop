@@ -2748,7 +2748,7 @@ async function loadStories(){
   try{
     const since=new Date(Date.now()-864e5).toISOString();
     const {data,error}=await sb.from('stories').select('*').gte('created_at',since).order('created_at');
-    if(!error&&data){stories=data;stWarm()}
+    if(!error&&data){const pend=stories.filter(s=>s&&s._tmp);stories=pend.length?[...data,...pend]:data;stWarm()}
     else if(error){console.warn('stories',error);if(admin&&!window._stWarn&&/permission|insufficient/i.test((error.message||'')+(error.code||''))){window._stWarn=1;toast('אין הרשאה לקרוא סטוריז. עדכנו את כללי האבטחה ב-Firebase')}}
   }catch(e){}
   paintStory();
@@ -2806,16 +2806,27 @@ function stErrMsg(e){
   if(/גדולה/.test(m))return 'התמונה גדולה מדי, נסו תמונה קטנה יותר';
   return 'ההעלאה נכשלה: '+(m||'שגיאה לא ידועה').slice(0,80);
 }
-async function stPublish(p,meta){
-  if(!admin||!sb||!p)return toast('ההעלאה נכשלה');
-  stBusy(true);
+function stRevoke(u){if(!u)return;const t=()=>{if($('#storyV').classList.contains('on'))return setTimeout(t,8000);try{URL.revokeObjectURL(u)}catch(e){}};setTimeout(t,15000)}
+async function stPublish(p,meta,localUrl,isVid){
+  if(!admin||!sb||!p){stRevoke(localUrl);return toast('ההעלאה נכשלה')}
+  const mt=meta&&Object.keys(meta).length?meta:null;
+  /* מופיע מיד בטבעת מהקובץ המקומי, וההעלאה ממשיכה ברקע */
+  const tmp=localUrl?{id:'tmp'+Date.now()+Math.random().toString(36).slice(2,6),url:localUrl,kind:isVid?'video':'image',meta:mt,created_at:new Date().toISOString(),_tmp:1,_w:1}:null;
+  let slow=0;
+  if(tmp){stories=[...stories,tmp];paintStory();toast('הסטורי עלה');slow=setTimeout(()=>stBusy(true),2500)}
+  else stBusy(true);
   try{
     const r=await p;
-    const ins=await sb.from('stories').insert({url:r.url,kind:r.isVid?'video':'image',path:r.path,meta:meta&&Object.keys(meta).length?meta:null}).select().single();
+    const ins=await sb.from('stories').insert({url:r.url,kind:r.isVid?'video':'image',path:r.path,meta:mt}).select().single();
     if(ins.error)throw ins.error;
+    if(tmp)stories=stories.filter(s=>s.id!==tmp.id);
     if(ins.data&&!stories.some(s=>s.id===ins.data.id)){stories=[...stories,ins.data];paintStory();stWarm()}else await loadStories();
-    toast('הסטורי עלה');
-  }catch(e){console.warn(e);toast(stErrMsg(e))}finally{stBusy(false)}
+    if(!tmp)toast('הסטורי עלה');
+  }catch(e){
+    console.warn(e);
+    if(tmp){stories=stories.filter(s=>s.id!==tmp.id);paintStory()}
+    toast(stErrMsg(e));
+  }finally{clearTimeout(slow);stBusy(false);stRevoke(localUrl)}
 }
 function stClose(){
   clearTimeout(stTimer);cancelAnimationFrame(stRaf);stPaused=false;
@@ -2908,6 +2919,7 @@ $('#storyV').addEventListener('click',async e=>{
   if(a==='sdel'&&admin)return stSheet(`<h4>למחוק את הסטורי?</h4><p>הפעולה לא ניתנת לשחזור</p><button type="button" class="dg" data-sx="sdelok" style="justify-content:center">מחיקה</button><button type="button" data-sx="cancel" style="justify-content:center">ביטול</button>`);
   if(a==='sdelok'&&admin&&s){
     stSheetOff();
+    if(s._tmp)return toast('הסטורי עדיין נשלח, נסו שוב בעוד רגע');
     try{
       await sb.from('stories').delete().eq('id',s.id);
       if(s.path)await sb.storage.from('stories').remove([s.path]);
@@ -3077,7 +3089,7 @@ async function stCropper(file){
       if(a==='rot')return rot();
       if(a==='ok'){
         b.disabled=true;
-        const k=I.k,sx=(B.x-I.l)/k,sy=(B.y-I.t)/k,sw=B.w/k,sh=B.h/k,o=Math.min(1,1080/sw,1920/sh);
+        const k=I.k,sx=(B.x-I.l)/k,sy=(B.y-I.t)/k,sw=B.w/k,sh=B.h/k,o=Math.min(1,1000/sw,1778/sh);
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*o));c.height=Math.max(1,Math.round(sh*o));
         c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
         c.toBlob(bl=>done(bl),'image/jpeg',.74);
@@ -3241,7 +3253,7 @@ $('#storyC').addEventListener('click',async e=>{
     const meta={},tx=stD.texts.filter(t=>t.v);
     if(tx.length)meta.texts=tx;if(stD.cta)meta.cta=stD.cta;if(stD.f)meta.flt=stD.f;
     if(stD.isVid&&stD.mute)meta.mute=1;
-    const u=stD.up;stCompClose();stPublish(u,meta);
+    const u=stD.up,lu=stD.url,iv=stD.isVid;stD.url=null;stCompClose();stPublish(u,meta,lu,iv);
   }
 });
 
@@ -4620,7 +4632,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='ef0324d236';
+  var APP_VER='1aaa23e65a';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4640,7 +4652,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:ef0324d236 */
+/* APPVER_TAG:1aaa23e65a */
 </script>
 </body>
 </html>
