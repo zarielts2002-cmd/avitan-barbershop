@@ -1109,14 +1109,16 @@ html[data-theme=light] #admin .arow.nx{background:linear-gradient(145deg,rgba(va
 </style>
 <style id="lockrails">
 /* ביקורות וקטלוג המוצרים במסך הבית: גלילה אוטומטית חלקה, ואפשר גם להחליק/לגרור ביד */
-#revRail,#prodRail{overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;direction:ltr;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;cursor:grab}
+#revRail,#prodRail{overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;direction:ltr;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}
 #revRail::-webkit-scrollbar,#prodRail::-webkit-scrollbar{display:none}
 #revRail.grab,#prodRail.grab{cursor:grabbing}
 /* כל פס מורכב משני עותקים זהים ברצף, כדי שהתנועה תתגלגל בלי קפיצה ובלי רווחים */
 #revRail .sset,#prodRail .sset{display:flex;flex:0 0 auto;align-items:stretch}
 #revRail .sset{gap:14px}
 #prodRail .sset{gap:14px}
-#prodRail .pcard{flex:0 0 var(--pw,150px);scroll-snap-align:none}
+#prodRail .pcard{flex:0 0 var(--pw,150px);width:var(--pw,150px);min-width:var(--pw,150px);max-width:var(--pw,150px);box-sizing:border-box;scroll-snap-align:none}
+#revRail .rev{width:276px;min-width:276px;max-width:276px;box-sizing:border-box}
+#revRail .sset,#prodRail .sset{width:max-content}
 #revRail .rev,#prodRail .pcard,#prodRail .pimg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-tap-highlight-color:transparent}
 .pcard.fx-tap{animation:none!important}
 </style>
@@ -4618,7 +4620,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='d5e1fe5186';
+  var APP_VER='ef0324d236';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4638,7 +4640,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:d5e1fe5186 */
+/* APPVER_TAG:ef0324d236 */
 </script>
 </body>
 </html>
