@@ -2952,7 +2952,7 @@ async function stCompress(file){
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const g=c.getContext('2d',{alpha:false});g.imageSmoothingQuality='medium';g.drawImage(bm,0,0,w,h);
     if(bm.close)bm.close();
-    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
     /* אם הדחיסה לא חסכה כלום, מעלים את המקור */
     return out&&out.size<file.size?out:null;
   }catch(e){return null}
@@ -3076,7 +3076,7 @@ async function stCropper(file){
         const k=I.k,sx=(B.x-I.l)/k,sy=(B.y-I.t)/k,sw=B.w/k,sh=B.h/k,o=Math.min(1,1080/sw,1920/sh);
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*o));c.height=Math.max(1,Math.round(sh*o));
         c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
-        c.toBlob(bl=>done(bl),'image/jpeg',.82);
+        c.toBlob(bl=>done(bl),'image/jpeg',.74);
       }
     });
     addEventListener('resize',layout);layout();setRatio(0);
