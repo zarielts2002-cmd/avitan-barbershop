@@ -1825,7 +1825,7 @@ function upd(){
   const ok=!!user&&st.date&&ts.length===nq&&$('#name').value.trim()&&user.phone;
   $('#confirm').disabled=!ok;
   const s=SERVICES[st.svc],it=cartItems(),q=st.qty||1;
-  $('#summary').innerHTML=st.date&&ts.length?`<b>${s.n}${q>1?' ×'+q:''}</b><br>${fmtDate(st.date)} בשעה ${ts.join(', ')}${ts.length<nq?' (חסרות '+(nq-ts.length)+' שעות)':''}${it.length?'<br>מוצרים: '+it.map(x=>esc(x.n)).join(', '):''}<br>סה״כ לתשלום במקום: ₪<span class="roll" data-k="tot" data-v="${s.p*q+cartTotal()}">${s.p*q+cartTotal()}</span>`:'<span class="muted">בחרו תאריך ושעה כדי לראות סיכום</span>';
+  $('#summary').innerHTML=st.date&&ts.length?`<b>${s.n}${q>1?' ×'+q:''}</b><br>${fmtDate(st.date)} בשעה ${ts.join(', ')}${ts.length<nq?' (חסרות '+(nq-ts.length)+' שעות)':''}${it.length?'<br>מוצרים: '+it.map(x=>esc(x.n)).join(', '):''}<br><span style="display:inline-block;white-space:nowrap;line-height:1.25">סה״כ לתשלום במקום: ₪<span class="roll" data-k="tot" data-v="${s.p*q+cartTotal()}">${s.p*q+cartTotal()}</span></span>`:'<span class="muted">בחרו תאריך ושעה כדי לראות סיכום</span>';
 }
 $('#cal').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;st.date=b.dataset.d;st.time=null;st.times=[];renderBook()});
 $('#svList').addEventListener('click',e=>{
@@ -4617,7 +4617,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='16782a7715';
+  var APP_VER='d16825399d';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4637,7 +4637,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:16782a7715 */
+/* APPVER_TAG:d16825399d */
 </script>
 </body>
 </html>
