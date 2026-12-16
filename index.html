@@ -704,6 +704,13 @@ html[data-theme=light] .reqnote{background:rgba(255,255,255,.55);border-color:rg
 .svcard .qty button:disabled{opacity:.35}
 html[data-theme=light] .svcard .sc-q{border-top-color:rgba(150,105,65,.25)}
 html[data-theme=light] .svcard .qty button{background:rgba(255,255,255,.6);border-color:rgba(150,105,65,.25)}
+/* ===== באנר הטבה (זכוכית) ===== */
+.promoglass{display:flex;align-items:center;gap:14px;margin-top:16px;padding:15px 16px;border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid var(--gl-b);box-shadow:var(--gl-hi),0 12px 30px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.promoglass .pg-ic{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;font-size:23px;background:rgba(var(--a,245,154,46),.16);border:1px solid rgba(var(--a4,255,190,110),.42);box-shadow:var(--gl-hi)}
+.promoglass .pg-tx{display:flex;flex-direction:column;min-width:0}
+.promoglass .pg-tx b{font-size:16.5px;font-weight:800;color:var(--text)}
+.promoglass .pg-tx small{font-size:13px;color:var(--muted);margin-top:2px}
+html[data-theme=light] .promoglass .pg-ic{background:rgba(var(--l2,204,146,94),.2);border-color:rgba(var(--l3,170,110,64),.3)}
 /* ===== חלון כניסה לרשימת המתנה ===== */
 .wlm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:grid;place-items:center;padding:20px}
 .wlm[hidden]{display:none}
@@ -1257,6 +1264,10 @@ html[data-theme=light] .mtile .ch{background:rgba(0,0,0,.06)}
   </div>
   <div class="who"><h1 id="bizLine"></h1><p class="muted" id="hello">בוקר טוב!</p></div>
   <div class="slide" id="slideBook" role="button" tabindex="0" aria-label="זימון תור. החליקו ימינה או הקישו"><span class="fill"></span><span class="lbl"><span class="shine">זימון תור</span></span><span class="knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <div class="promoglass">
+    <span class="pg-ic" aria-hidden="true">👥</span>
+    <span class="pg-tx"><b>הביאו חבר — 10% הנחה</b><small>שניכם מקבלים 10% הנחה על התספורת</small></span>
+  </div>
   <div id="a2hsCard" class="a2hs-card" hidden>
     <div class="a2hs-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6M9 11l3 3 3-3"/></svg></div>
     <div class="a2hs-tx"><b>הוסיפו את האפליקציה לטלפון</b><span>גישה מהירה לזימון תור, ישר ממסך הבית</span></div>
