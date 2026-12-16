@@ -4605,31 +4605,30 @@ html[data-theme=light] #pill{
 }
 </style>
 <script>
-/* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק אם יש גרסה חדשה בשרת וטוען אותה */
+/* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
-  var APP_VER='dc72eb38e0';
-  function fetchVer(cb){
-    try{
-      fetch(location.pathname+'?_ck='+Date.now(),{cache:'no-store'})
-        .then(function(r){return r.text()})
-        .then(function(t){var m=t.match(/APPVER_TAG:([a-f0-9]+)/);cb(m?m[1]:null)})
-        .catch(function(){cb(null)});
-    }catch(e){cb(null)}
-  }
+  if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
+  var APP_VER='f279a69818';
+  var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
-    fetchVer(function(v){
-      if(!v||v===APP_VER)return;
-      try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
-      location.replace(location.pathname+'?v='+v);
-    });
+    try{
+      fetch(dir+'version.txt?_ck='+Date.now(),{cache:'no-store'})
+        .then(function(r){return r.ok?r.text():null})
+        .then(function(t){
+          var v=t&&t.trim();
+          if(!v||v===APP_VER)return;
+          try{if(sessionStorage.getItem('_upd')===v)return;sessionStorage.setItem('_upd',v)}catch(e){}
+          location.replace(location.pathname+'?v='+v);
+        }).catch(function(){});
+    }catch(e){}
   }
   setTimeout(check,1500);
   var last=0;
   document.addEventListener('visibilitychange',function(){
-    if(document.hidden)return;var n=Date.now();if(n-last<4000)return;last=n;check();
+    if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:dc72eb38e0 */
+/* APPVER_TAG:f279a69818 */
 </script>
 </body>
 </html>
