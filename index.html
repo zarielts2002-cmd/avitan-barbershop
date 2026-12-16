@@ -1760,7 +1760,7 @@ function renderHome(){
   $('#svcs').innerHTML=SERVICES.map((s,i)=>`<button class="svc" data-i="${i}" aria-pressed="${i===st.svc}"><span class="ic">${s.i}</span><b>${s.n}</b><small>${s.m} דק׳ · ₪${s.p}</small></button>`).join('');
   paintNextBox();
 }
-$('#svcs').addEventListener('click',e=>{const b=e.target.closest('.svc');if(!b)return;st.svc=+b.dataset.i;st.svcPicked=true;st.nextStep=2;st.time=null;go('book')});
+$('#svcs').addEventListener('click',e=>{const b=e.target.closest('.svc');if(!b)return;st.svc=+b.dataset.i;st.svcPicked=true;st.qty=1;st.nextStep=1;st.time=null;go('book')});
 
 function slotsFor(ds){
   if(blocks.some(b=>b.date===ds&&!b.time))return [];
@@ -1778,7 +1778,7 @@ function renderSvcStep(){
   $('#bk1Sub').textContent=biz&&biz.name?'('+biz.name+')':'';
   const q=st.qty||1;
   $('#svList').innerHTML=SERVICES.map((v,i)=>{const on=st.svcPicked&&i===st.svc;
-    return `<div class="svc svcard${on?' on':''}" role="radio" tabindex="0" data-bs="${i}" aria-pressed="${on}" aria-checked="${on}"><span class="sc-i"><b>${esc(v.n)}</b>${v.d?`<span class="sc-d">${esc(v.d)}</span>`:''}<span class="sc-t">${CLK}${v.m*(on?q:1)} דק׳</span></span><span class="sc-p">₪<span class="roll" data-k="sp${i}" data-v="${v.p*(on?q:1)}">${v.p*(on?q:1)}</span></span>${on?`<div class="sc-q"><span>כמה תורים</span><div class="qty"><button type="button" data-q="1" aria-label="הוספה">+</button><b>${q}</b><button type="button" data-q="-1" aria-label="הפחתה" ${q<=1?'disabled':''}>−</button></div></div>`:''}</div>`}).join('');
+    return `<div class="svc svcard${on?' on':''}" role="radio" tabindex="0" data-bs="${i}" aria-pressed="${on}" aria-checked="${on}"><span class="sc-i"><b>${esc(v.n)}</b>${v.d?`<span class="sc-d">${esc(v.d)}</span>`:''}<span class="sc-t">${CLK}${v.m*(on?q:1)} דק׳</span></span><span class="sc-p">₪${on?`<span class="roll" data-k="sp${i}" data-v="${v.p*q}">${v.p*q}</span>`:v.p}</span>${on?`<div class="sc-q"><span>כמה תורים</span><div class="qty"><button type="button" data-q="1" aria-label="הוספה">+</button><b>${q}</b><button type="button" data-q="-1" aria-label="הפחתה" ${q<=1?'disabled':''}>−</button></div></div>`:''}</div>`}).join('');
   $('#svNext').disabled=!st.svcPicked;
 }
 const QTY_MAX=6;
@@ -4351,7 +4351,7 @@ window.openTicketNew=()=>{const a=window.__newAppt;window.__newAppt=null;if(a)se
 .roll{display:inline-block;overflow:hidden;vertical-align:bottom;height:1.25em;line-height:1.25em;direction:ltr}
 .roll-c{display:flex;flex-direction:column;text-align:end}
 .roll-c>span{display:block;height:1.25em;line-height:1.25em}
-.roll-c.up{animation:rollUp .6s cubic-bezier(.2,.8,.2,1) both}.roll-c.dn{animation:rollDn .6s cubic-bezier(.2,.8,.2,1) both}
+.roll-c.up{animation:rollUp .42s cubic-bezier(.25,.9,.3,1) both}.roll-c.dn{animation:rollDn .42s cubic-bezier(.25,.9,.3,1) both}
 @keyframes rollUp{from{transform:translateY(0)}to{transform:translateY(-1.25em)}}
 @keyframes rollDn{from{transform:translateY(-1.25em)}to{transform:translateY(0)}}
 .fx-cf{pointer-events:none}
