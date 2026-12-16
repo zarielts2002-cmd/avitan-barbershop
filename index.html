@@ -1784,6 +1784,8 @@ function renderSvcStep(){
 const QTY_MAX=6;
 const WPREFS=[['am','עד 12:00'],['noon','12:00–16:00'],['eve','החל מ־16:00']];
 function renderBook(){
+  if(!SERVICES.length)return;
+  if(st.svc>=SERVICES.length||st.svc<0)st.svc=0;      /* הגנה: אם הספר מחק טיפול באמצע */
   if(user){$('#name').value=user.name||'';$('#phone').value=user.phone||''}
   const step=st.bookStep===2?2:1;
   $('#bookStep1').hidden=step!==1;$('#bookStep2').hidden=step!==2;
@@ -4608,7 +4610,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='f279a69818';
+  var APP_VER='c3bfc40b7d';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4628,7 +4630,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:f279a69818 */
+/* APPVER_TAG:c3bfc40b7d */
 </script>
 </body>
 </html>
