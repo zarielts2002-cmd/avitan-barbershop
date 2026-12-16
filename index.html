@@ -2934,7 +2934,7 @@ async function stCompress(file){
   try{
     /* תמונה קטנה כבר - אין טעם לפענח ולדחוס שוב, מעלים כמו שהיא */
     if(file.type==='image/jpeg'&&file.size<400*1024)return null;
-    const MW=1080,MH=1920;let bm=null,w=0,h=0;
+    const MW=1000,MH=1778;let bm=null,w=0,h=0;
     /* מידות מהירות בלי פענוח מלא, ואז פענוח שכבר מקטין (הרבה יותר מהיר מתמונה של 12 מגה-פיקסל) */
     try{
       const u=URL.createObjectURL(file);
@@ -2954,7 +2954,7 @@ async function stCompress(file){
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const g=c.getContext('2d',{alpha:false});g.imageSmoothingQuality='medium';g.drawImage(bm,0,0,w,h);
     if(bm.close)bm.close();
-    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));
+    const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.68));
     /* אם הדחיסה לא חסכה כלום, מעלים את המקור */
     return out&&out.size<file.size?out:null;
   }catch(e){return null}
@@ -3671,8 +3671,9 @@ function smoothRail(el,items,dir,speed,pw){
     el._init=1;
     const bump=()=>{el._hold=Date.now()+2500};
     ['pointerdown','touchstart','wheel'].forEach(t=>el.addEventListener(t,bump,{passive:true}));
-    /* המשתמש גלל/החליק ביד — מסנכרנים את המיקום כדי שלא תהיה קפיצה כשהתנועה תחזור */
-    el.addEventListener('scroll',()=>{if(Math.abs(el.scrollLeft-el._set)>1.5){el._pos=el.scrollLeft;el._hold=Date.now()+2500}},{passive:true});
+    /* מסנכרנים מיקום רק כשהמשתמש באמת נוגע (hold פעיל). ככה גלילה שהבוט עצמו יוצר
+       לא מזוהה בטעות כגלילת משתמש — זה מה שגרם ל"מחכה ואז קופץ" באייפון. */
+    el.addEventListener('scroll',()=>{if(Date.now()<el._hold){el._pos=el.scrollLeft;el._hold=Date.now()+1500}},{passive:true});
     /* גרירה עם עכבר (במסך מגע ההחלקה עובדת מעצמה) */
     let d=null;
     el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,sl:el.scrollLeft,on:false}});
@@ -4617,7 +4618,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='d16825399d';
+  var APP_VER='d5e1fe5186';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4637,7 +4638,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:d16825399d */
+/* APPVER_TAG:d5e1fe5186 */
 </script>
 </body>
 </html>
