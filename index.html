@@ -1722,6 +1722,7 @@ setInterval(()=>{if(!document.hidden)refreshToday()},60000);
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('tab-hidden',document.hidden);if(!document.hidden)refreshToday()});
 
 function navCur(){document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.go===st.view&&(st.view!=='admin'||!b.dataset.tab||b.dataset.tab===st.tab);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+let _wantRev=/[?&]review=1/.test(location.search);
 function go(v){
   if(v==='admin'&&!admin)v='pin';
   if(v!==st.view){st.month=new Date(today.getFullYear(),today.getMonth(),1);st.am=null;if(v==='book'){st.bookStep=st.nextStep||(st.svcPicked?2:1);st.nextStep=0;}}
@@ -1732,6 +1733,7 @@ function go(v){
   window.scrollTo(0,0);
   placePill(!pillShown);pillShown=!$('#nav').hidden;
   if(v==='home')renderHome();if(v==='book')renderBook();if(v==='mine')renderMine();if(v==='admin')renderAdmin();if(v==='settingsScreen')renderSettings();
+  if(_wantRev&&v==='home'&&user&&!admin){_wantRev=false;try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(()=>{const o=document.getElementById('revOpen');if(o&&st.view==='home')o.click()},700)}
   if(user&&sb&&['home','book','mine','admin','settingsScreen'].includes(v)){
     _rdChanged=false;
     refreshData().then(()=>{const ae=document.activeElement;if(!_rdChanged||st.view!==v||(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))return;
@@ -4632,7 +4634,7 @@ html[data-theme=light] #pill{
 /* עדכון אוטומטי לאפליקציה שמוסיפים למסך הבית: בודק קובץ גרסה זעיר, וטוען גרסה חדשה אם יש */
 (function(){
   if(!/^https?:$/.test(location.protocol))return;      /* רק באתר אמיתי */
-  var APP_VER='1aaa23e65a';
+  var APP_VER='5444ce6880';
   var dir=location.pathname.replace(/[^/]*$/,'');       /* תיקיית האתר */
   function check(){
     try{
@@ -4652,7 +4654,7 @@ html[data-theme=light] #pill{
     if(document.hidden)return;var n=Date.now();if(n-last<8000)return;last=n;check();
   });
 })();
-/* APPVER_TAG:1aaa23e65a */
+/* APPVER_TAG:5444ce6880 */
 </script>
 </body>
 </html>
